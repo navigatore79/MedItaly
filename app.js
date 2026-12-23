@@ -868,10 +868,10 @@ async function reviewLink(id,accept){
  let panel=$('careReviewPanel');if(!panel){panel=document.createElement('section');panel.id='careReviewPanel';panel.className='card section';$('linkRequestList').after(panel)}
  panel.innerHTML=`<h3>Prestazione e piano di follow-up · ${esc(patient?.full_name||'Paziente')}</h3><p class="muted">Indica cosa è stato eseguito e quando. Controlla e modifica farmaci e controlli prima dell'invio.</p>
  <p><a href="${PROCEDURE_DOCUMENT}" target="_blank" rel="noopener noreferrer">Consulta i nomenclatori e scarica il PDF ufficiale</a></p>
- <label class="field">Cerca tra le prestazioni del Ministero<input id="careSearch" placeholder="Es. visita cardiologica"></label><div id="careCodes"></div>
+ <label class="field">Cerca un codice nell'Allegato 4 ministeriale (aggiornato al 1° ottobre 2026)<input id="careSearch" placeholder="Es. 89.7A.3"></label><div id="careCodes"></div>
  <div class="two"><label class="field">Codice, se presente nel nomenclatore<input id="careCode" maxlength="60" placeholder="Es. 89.7A.3"></label><label class="field">Data prestazione<input id="careDate" type="date"></label></div>
  <label class="field">Prestazione eseguita<input id="careLabel" maxlength="500" placeholder="Descrizione esatta"></label>
- <p class="muted small">Le procedure ospedaliere potrebbero non figurare nel nomenclatore ambulatoriale: descrivile senza attribuire un codice improprio.</p>
+ <p class="muted small">L'indice rapido riporta codice e pagina, non la descrizione: verifica la prestazione nel PDF ministeriale e inserisci la dicitura corretta. Le procedure ospedaliere potrebbero non figurare nel nomenclatore ambulatoriale.</p>
  <label class="field">Protocollo di partenza<select id="careProtocol"><option value="">Piano personalizzato vuoto</option>${(protos||[]).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
  <h4>Farmaci</h4><div id="careMedRows"></div><button type="button" id="careAddMed" class="btn secondary">Aggiungi farmaco</button>
  <h4>Controlli</h4><div id="careFollowRows"></div><button type="button" id="careAddFollow" class="btn secondary">Aggiungi controllo</button>
@@ -879,7 +879,7 @@ async function reviewLink(id,accept){
  <div class="row"><button type="button" id="careConfirm" class="btn">Conferma e invia al paziente</button><button type="button" id="careCancel" class="btn secondary">Annulla</button></div><div id="careResult" role="status" aria-live="polite"></div>`;
  $('careDate').max=new Date().toLocaleDateString('en-CA',{timeZone:'Europe/Rome'});
  panel.scrollIntoView({behavior:'smooth',block:'start'});
- $('careSearch').oninput=()=>{const q=$('careSearch').value.toLowerCase().trim();$('careCodes').innerHTML=q.length<2?'':(index.items||[]).filter(p=>(p.code+' '+p.label).toLocaleLowerCase('it-IT').includes(q)).slice(0,30).map(p=>`<button type="button" class="btn secondary code-choice" data-code="${esc(p.code)}" data-label="${esc(p.label)}">${esc(p.code)} · ${esc(p.label)} (pag. ${p.page})</button>`).join('')||'<p class="muted small">Nessun risultato nell’indice; consulta il PDF completo.</p>';$('careCodes').querySelectorAll('.code-choice').forEach(button=>button.onclick=()=>{$('careCode').value=button.dataset.code;$('careLabel').value=button.dataset.label})};
+ $('careSearch').oninput=()=>{const q=$('careSearch').value.toUpperCase().trim();$('careCodes').innerHTML=q.length<2?'':(index.items||[]).filter(p=>p.code.includes(q)).slice(0,30).map(p=>`<button type="button" class="btn secondary code-choice" data-code="${esc(p.code)}">${esc(p.code)} (pag. ${p.page} dell'Allegato 4)</button>`).join('')||'<p class="muted small">Nessun risultato nell’indice; consulta il PDF completo.</p>';$('careCodes').querySelectorAll('.code-choice').forEach(button=>button.onclick=()=>{$('careCode').value=button.dataset.code})};
  $('careProtocol').onchange=()=>{const p=(protos||[]).find(x=>x.id===$('careProtocol').value);$('careMedRows').innerHTML='';$('careFollowRows').innerHTML='';(p?.medication_plan||[]).forEach(v=>careRow('med',v));(p?.followup_plan||[]).forEach(v=>careRow('follow',v))};
  $('careAddMed').onclick=()=>careRow('med');$('careAddFollow').onclick=()=>careRow('follow');$('careCancel').onclick=()=>panel.remove();
  $('careConfirm').onclick=async()=>{
